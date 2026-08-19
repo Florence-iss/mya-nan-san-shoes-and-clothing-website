@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Supplier, Product, StockMovement
+from .models import Supplier, Product, StockMovement, StockAdjustment
 
 
 @admin.register(Supplier)
@@ -23,3 +23,26 @@ class StockMovementAdmin(admin.ModelAdmin):
     list_filter     = ["kind"]
     search_fields   = ["product__sku", "product__name", "reference"]
     readonly_fields = ["created_at"]
+
+
+@admin.register(StockAdjustment)
+class StockAdjustmentAdmin(admin.ModelAdmin):
+    list_display        = ["created_at", "product", "reason", "previous_qty", "counted_qty", "difference", "is_posted"]
+    list_filter         = ["reason", "is_posted"]
+    search_fields       = ["product__sku", "product__name", "note"]
+    autocomplete_fields = ["product"]
+
+    def get_readonly_fields(self, request, obj=None):
+        base = ["previous_qty", "difference", "is_posted", "created_at"]
+        if obj is not None and obj.is_posted:
+            return base + ["product", "counted_qty", "reason", "note"]
+        return base
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.is_posted:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        obj.apply()

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 
 
 class Supplier(models.Model):
@@ -84,3 +84,48 @@ class StockMovement(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()} · {self.quantity} × {self.product.sku}"
+
+
+class StockAdjustment(models.Model):
+    class Reason(models.TextChoices):
+        STOCKTAKE  = "STOCKTAKE",  "Stocktake count"
+        DAMAGE     = "DAMAGE",     "Damaged / unsellable"
+        LOSS       = "LOSS",       "Lost / stolen"
+        CORRECTION = "CORRECTION", "Data correction"
+        OTHER      = "OTHER",      "Other"
+
+    product       = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="adjustments")
+    counted_qty   = models.IntegerField(help_text="The actual quantity you counted on the shelf")
+    reason        = models.CharField(max_length=12, choices=Reason.choices, default=Reason.STOCKTAKE)
+    note          = models.CharField(max_length=200, blank=True)
+
+    previous_qty  = models.IntegerField(default=0, editable=False)
+    difference    = models.IntegerField(default=0, editable=False)
+    is_posted     = models.BooleanField(default=False, editable=False)
+    created_at    = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"Adjust {self.product.sku} → {self.counted_qty}"
+
+    def apply(self):
+        if self.is_posted:
+            return
+        with transaction.atomic():
+            product = Product.objects.select_for_update().get(pk=self.product_id)
+            self.previous_qty = product.stock_quantity
+            self.difference = self.counted_qty - product.stock_quantity
+            if self.difference != 0:
+                product.stock_quantity = self.counted_qty
+                product.save(update_fields=["stock_quantity", "updated_at"])
+                StockMovement.objects.create(
+                    product=product,
+                    kind=StockMovement.Kind.ADJUST,
+                    quantity=self.difference,
+                    unit_cost=product.average_cost,
+                    reference=f"Adjustment: {self.get_reason_display()}",
+                )
+            self.is_posted = True
+            self.save(update_fields=["previous_qty", "difference", "is_posted"])
