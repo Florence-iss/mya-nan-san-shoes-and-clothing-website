@@ -47,6 +47,9 @@ def dashboard(request):
     sales_count    = sales_qs.count()
     purchase_count = Purchase.objects.filter(date__gte=start, date__lte=today).count()
 
+    alert_products = (Product.objects.filter(is_active=True, stock_quantity__lte=3)
+                      .order_by('stock_quantity')[:15])
+
     context = {
         "month_label": start.strftime("%B %Y"),
         "revenue": revenue,
@@ -61,5 +64,6 @@ def dashboard(request):
         "stock_value": stock_value,
         "sales_count": sales_count,
         "purchase_count": purchase_count,
+        "alert_products": alert_products,
     }
     return render(request, "dashboard.html", context)

@@ -1,78 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shop Dashboard</title>
-  <style>
-    :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --good:#0f6e56; --bad:#b42318; --bg:#f7f7f5; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width:1000px; margin:0 auto; padding:28px 20px 60px; }
-    .top { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
-    h1 { font-size:22px; margin:0; }
-    .sub { color:var(--muted); font-size:14px; margin:0 0 22px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
-    .card .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-    .card .value { font-size:24px; font-weight:600; margin-top:6px; }
-    .value.good { color:var(--good); } .value.bad { color:var(--bad); }
-    .section { margin-top:30px; }
-    .section h2 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 12px; }
-    .pl { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; max-width:520px; }
-    .pl .row { display:flex; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--line); font-size:15px; }
-    .pl .row:last-child { border-bottom:none; }
-    .pl .row.total { font-weight:700; background:#fafafa; }
-    .pl .row .neg { color:var(--muted); }
-    .links a { color:#2563a8; text-decoration:none; margin-right:16px; font-size:14px; }
-    .foot { margin-top:34px; font-size:12px; color:var(--muted); }
-  </style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard - Mya Nan San</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Work+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{
+    "on-primary-container":"#582200","error-container":"#ffdad6","surface-container-high":"#e2e8f8",
+    "background":"#f9f9ff","surface-container-low":"#f0f3ff","surface":"#f9f9ff","outline-variant":"#e0c0b1",
+    "surface-variant":"#dce2f3","inverse-on-surface":"#ebf1ff","on-secondary-container":"#006f66",
+    "on-primary":"#ffffff","secondary-container":"#86f2e4","primary-container":"#f97316",
+    "surface-container":"#e7eefe","outline":"#8c7164","on-surface":"#151c27","surface-tint":"#9d4300",
+    "error":"#ba1a1a","secondary":"#006a61","on-background":"#151c27","surface-dim":"#d3daea",
+    "on-surface-variant":"#584237","primary":"#9d4300","tertiary":"#006398","surface-container-lowest":"#ffffff",
+    "on-error":"#ffffff" },
+    borderRadius:{"lg":"0.5rem","xl":"0.75rem","2xl":"1rem","3xl":"1.5rem","full":"9999px"},
+    spacing:{"touch-target-min":"48px","gutter":"16px","margin-page":"24px","container-padding":"20px"},
+    fontFamily:{"body-md":["Be Vietnam Pro"],"data-mono":["Work Sans"],"headline-lg":["Be Vietnam Pro"],
+      "headline-md":["Be Vietnam Pro"],"headline-sm":["Be Vietnam Pro"],"label-md":["Be Vietnam Pro"],
+      "display-price":["Work Sans"]},
+    fontSize:{"body-md":["16px",{lineHeight:"24px",fontWeight:"400"}],"data-mono":["16px",{lineHeight:"24px",fontWeight:"500"}],
+      "headline-lg":["32px",{lineHeight:"40px",fontWeight:"700"}],"headline-md":["24px",{lineHeight:"32px",fontWeight:"600"}],
+      "headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}],"label-md":["14px",{lineHeight:"20px",letterSpacing:"0.02em",fontWeight:"500"}],
+      "display-price":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"600"}]}
+  }}}
+</script>
+<style>
+  body { font-family:'Be Vietnam Pro', sans-serif; }
+  .bento-hover:hover { transform:translateY(-2px); box-shadow:0 10px 25px rgba(0,0,0,0.08); }
+  .alerts-scroll::-webkit-scrollbar { width:6px; }
+  .alerts-scroll::-webkit-scrollbar-thumb { background-color:#dce2f3; border-radius:20px; }
+</style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="top">
-      <h1>Shop Dashboard</h1>
-      <div class="links">
-        <a href="/admin/sales/sale/add/">+ New sale</a>
-        <a href="/admin/purchasing/purchase/add/">+ New purchase</a>
-        <a href="/admin/">Admin</a>
-      </div>
-    </div>
-    <p class="sub">Summary for {{ month_label }} · {{ sales_count }} sales · {{ purchase_count }} purchases this month</p>
-
-    <div class="grid">
-      <div class="card"><div class="label">Net profit (month)</div>
-        <div class="value {% if net_profit >= 0 %}good{% else %}bad{% endif %}">{{ net_profit }}</div></div>
-      <div class="card"><div class="label">Owed to suppliers</div>
-        <div class="value">{{ owed_suppliers }}</div></div>
-      <div class="card"><div class="label">Owed on loans</div>
-        <div class="value">{{ owed_loans }}</div></div>
-      <div class="card"><div class="label">Stock value (at cost)</div>
-        <div class="value">{{ stock_value }}</div></div>
-    </div>
-
-    <div class="section">
-      <h2>This month's profit</h2>
-      <div class="pl">
-        <div class="row"><span>Sales revenue</span><span>{{ revenue }}</span></div>
-        <div class="row"><span>Cost of goods sold</span><span class="neg">− {{ cogs }}</span></div>
-        <div class="row"><span>Gross profit</span><span>{{ gross_profit }}</span></div>
-        <div class="row"><span>Operating expenses</span><span class="neg">− {{ expenses }}</span></div>
-        <div class="row total"><span>Net profit</span><span>{{ net_profit }}</span></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h2>Stock alerts</h2>
-      <div class="grid">
-        <div class="card"><div class="label">Out of stock</div>
-          <div class="value {% if out_of_stock %}bad{% endif %}">{{ out_of_stock }}</div></div>
-        <div class="card"><div class="label">Low stock (≤ 3 left)</div>
-          <div class="value">{{ low_stock }}</div></div>
-      </div>
-    </div>
-
-    <p class="foot">Net profit counts completed sales minus cost of goods and operating expenses. Owner drawings, capital, and loan movements are excluded — they move cash without being profit.</p>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<header class="bg-surface shadow-sm top-0 flex justify-between items-center px-margin-page h-[72px] w-full fixed z-50">
+  <div class="flex items-center gap-3">
+    <span class="material-symbols-outlined text-primary text-[32px]" style="font-variation-settings:'FILL' 1;">storefront</span>
+    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Mya Nan San</h1>
   </div>
-</body>
-</html>
+  <nav class="hidden md:flex items-center gap-2 bg-surface-container-low rounded-full p-1 border border-surface-variant">
+    <a href="/" class="flex items-center gap-2 bg-primary-container text-on-primary-container rounded-full px-5 py-2 shadow-sm">
+      <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">dashboard</span>
+      <span class="font-label-md text-label-md">Dashboard</span></a>
+    <a href="/admin/sales/sale/" class="flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-high rounded-full px-5 py-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">point_of_sale</span><span class="font-label-md text-label-md">Sales</span></a>
+    <a href="/admin/catalog/product/" class="flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-high rounded-full px-5 py-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label-md text-label-md">Products</span></a>
+    <a href="/admin/purchasing/purchase/" class="flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-high rounded-full px-5 py-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">shopping_cart</span><span class="font-label-md text-label-md">Purchases</span></a>
+    <a href="/admin/finance/cashentry/" class="flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-high rounded-full px-5 py-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">payments</span><span class="font-label-md text-label-md">Finance</span></a>
+  </nav>
+  <div class="flex items-center gap-4">
+    <div class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low rounded-full border border-surface-variant">
+      <div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+      <span class="font-label-md text-secondary tracking-wide uppercase text-xs">Online</span>
+    </div>
+    <a href="/admin/" class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">settings</a>
+  </div>
+</header>
+
+<main class="pt-[calc(72px+32px)] px-margin-page pb-margin-page max-w-[1600px] mx-auto w-full flex-1 flex flex-col gap-6">
+  <div class="flex justify-between items-end mb-2">
+    <div>
+      <h2 class="font-headline-md text-headline-md text-on-surface">Overview</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-1">Summary for {{ month_label }} · {{ sales_count }} sales · {{ purchase_count }} purchases</p>
+    </div>
+    <div class="flex gap-3">
+      <a href="/admin/purchasing/purchase/add/" class="h-touch-target-min px-6 rounded-full border-2 border-secondary text-secondary font-headline-sm text-headline-sm flex items-center gap-2 hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+        <span class="material-symbols-outlined">add_shopping_cart</span>New Purchase</a>
+      <a href="/admin/sales/sale/add/" class="h-touch-target-min px-8 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-headline-sm flex items-center gap-2 hover:bg-surface-tint hover:text-white transition-all shadow-sm">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">add_circle</span>New Sale</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-container-padding flex flex-col justify-between bento-hover transition-all duration-300">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="p-2 bg-surface-container-low rounded-lg {% if net_profit >= 0 %}text-secondary{% else %}text-error{% endif %}"><span class="material-symbols-outlined">trending_up</span></div>
+        <span class="font-label-md text-label-md text-on-surface-variant">Net Profit (month)</span>
+      </div>
+      <div><div class="font-display-price text-display-price {% if net_profit >= 0 %}text-on-surface{% else %}text-error{% endif %}">Ks {{ net_profit|floatformat:0 }}</div></div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl border border-error-container shadow-sm p-container-padding flex flex-col justify-between bento-hover transition-all duration-300">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="p-2 bg-error-container rounded-lg text-error"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+        <span class="font-label-md text-label-md text-on-surface-variant">Owed to Suppliers</span>
+      </div>
+      <div><div class="font-display-price text-display-price text-error">Ks {{ owed_suppliers|floatformat:0 }}</div></div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-container-padding flex flex-col justify-between bento-hover transition-all duration-300">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="p-2 bg-surface-container-low rounded-lg text-on-surface-variant"><span class="material-symbols-outlined">credit_score</span></div>
+        <span class="font-label-md text-label-md text-on-surface-variant">Loan Balance</span>
+      </div>
+      <div><div class="font-display-price text-display-price text-on-surface">Ks {{ owed_loans|floatformat:0 }}</div></div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-container-padding flex flex-col justify-between bento-hover transition-all duration-300">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="p-2 bg-surface-container-low rounded-lg text-tertiary"><span class="material-symbols-outlined">inventory_2</span></div>
+        <span class="font-label-md text-label-md text-on-surface-variant">Est. Stock Value</span>
+      </div>
+      <div><div class="font-display-price text-display-price text-on-surface">Ks {{ stock_value|floatformat:0 }}</div></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mt-2 flex-1">
+    <div class="lg:col-span-8 bg-surface-container-lowest rounded-3xl border border-outline-variant shadow-sm p-8 flex flex-col">
+      <div class="mb-8"><h3 class="font-headline-md text-headline-md text-on-surface">This Month's Profit</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant mt-1">Revenue vs expenses breakdown</p></div>
+      <div class="flex-1 flex flex-col gap-6 justify-center pb-4">
+        <div class="space-y-2">
+          <div class="flex justify-between items-end"><span class="font-label-md text-on-surface-variant">Sales revenue</span>
+            <span class="font-data-mono text-on-surface text-lg">Ks {{ revenue|floatformat:0 }}</span></div>
+          <div class="h-6 w-full bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-secondary w-full rounded-full"></div></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between items-end"><span class="font-label-md text-on-surface-variant">Cost of goods sold</span>
+            <span class="font-data-mono text-error text-lg">− Ks {{ cogs|floatformat:0 }}</span></div>
+          <div class="h-6 w-full bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-outline w-[60%] rounded-full opacity-80"></div></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between items-end"><span class="font-label-md text-on-surface-variant">Operating expenses</span>
+            <span class="font-data-mono text-error text-lg">− Ks {{ expenses|floatformat:0 }}</span></div>
+          <div class="h-6 w-full bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-outline-variant w-[25%] rounded-full"></div></div>
+        </div>
+      </div>
+      <div class="pt-6 mt-auto border-t border-surface-variant flex justify-between items-center bg-surface-container-low -mx-8 -mb-8 p-8 rounded-b-3xl">
+        <span class="font-headline-sm text-headline-sm text-on-surface">Net Profit</span>
+        <span class="font-display-price text-display-price {% if net_profit >= 0 %}text-primary{% else %}text-error{% endif %}">Ks {{ net_profit|floatformat:0 }}</span>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 bg-surface-container-low rounded-3xl border border-surface-variant shadow-sm p-6 flex flex-col h-[500px]">
+      <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">warning</span>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface">Stock Alerts</h3></div>
+        <span class="bg-error text-on-error font-data-mono text-xs px-2.5 py-1 rounded-full">{{ out_of_stock }} out · {{ low_stock }} low</span>
+      </div>
+      <div class="flex-1 overflow-y-auto alerts-scroll pr-2 space-y-3">
+        {% for p in alert_products %}
+        <a href="/admin/catalog/product/{{ p.id }}/change/" class="bg-surface-container-lowest p-4 rounded-xl border {% if p.stock_quantity <= 0 %}border-error-container{% else %}border-outline-variant{% endif %} shadow-sm flex items-center justify-between hover:border-primary transition-colors">
+          <div class="flex gap-3 items-center">
+            <div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-surface-variant">inventory_2</span></div>
+            <div><h4 class="font-label-md text-label-md text-on-surface">{{ p.name }} <span class="text-on-surface-variant">({{ p.sku }})</span></h4>
+              <p class="font-body-md text-sm mt-0.5 {% if p.stock_quantity <= 0 %}text-error{% else %}text-on-surface-variant{% endif %}">
+                {% if p.stock_quantity <= 0 %}Out of stock{% else %}{{ p.stock_quantity }} left (low){% endif %}</p></div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+        </a>
+        {% empty %}
+        <div class="text-center text-on-surface-variant py-8 font-body-md">No stock alerts — everything is well stocked.</div>
+        {% endfor %}
+      </div>
+      <a href="/admin/catalog/product/" class="mt-4 w-full h-touch-target-min rounded-xl border-2 border-outline-variant text-on-surface-variant font-label-md text-label-md flex items-center justify-center hover:bg-surface-container-high transition-colors">View Full Inventory</a>
+    </div>
+  </div>
+</main>
+</body></html>
